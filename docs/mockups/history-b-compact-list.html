@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moaney – History (B: Compact list, filter popover)</title>
+<style>
+  :root { --bg:#0a0c0f; --panel:#0f1215; --card:#14181c; --card2:#191e23; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13); --ink:#eceef0; --muted:#8a929b; --accent:#6ee7b7; --on:#062a1e; }
+  * { box-sizing:border-box; margin:0; }
+  [hidden] { display:none !important; }
+  body { background:var(--bg); color:var(--ink); font:13.5px/1.4 Inter, system-ui, "Segoe UI", sans-serif; font-feature-settings:"tnum" 1; -webkit-font-smoothing:antialiased; }
+  button, input { font:inherit; color:inherit; }
+  svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .app { display:grid; grid-template-columns:216px 1fr; min-height:100vh; }
+  .side { background:var(--panel); border-right:1px solid var(--line); padding:18px 12px; display:flex; flex-direction:column; gap:2px; position:sticky; top:0; height:100vh; }
+  .brand { display:flex; gap:9px; align-items:center; padding:2px 8px 16px; font-weight:600; font-size:15px; }
+  .logo { width:24px; height:24px; border-radius:7px; background:linear-gradient(135deg,#6ee7b7,#2fae85); color:var(--on); display:grid; place-items:center; font-weight:700; font-size:12px; }
+  .side a { display:flex; gap:10px; align-items:center; padding:7px 9px; border-radius:8px; color:var(--muted); text-decoration:none; font-weight:500; }
+  .side a.on { background:var(--card2); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line); }
+  .side a.on svg { stroke:var(--accent); }
+  .grow { flex:1; }
+  main { padding:20px 28px 40px; max-width:880px; width:100%; margin:0 auto; }
+
+  .top { display:flex; align-items:center; gap:8px; margin-bottom:10px; position:relative; }
+  h1 { font-size:20px; font-weight:600; letter-spacing:-.02em; margin-right:auto; }
+  .ib { width:32px; height:32px; border-radius:8px; border:1px solid var(--line2); background:var(--card); display:grid; place-items:center; cursor:pointer; position:relative; }
+  .ib:hover { border-color:var(--muted); }
+  .ib.on { border-color:var(--accent); }
+  .dotb { position:absolute; top:-4px; right:-4px; background:var(--accent); color:var(--on); font-size:10px; font-weight:700; min-width:15px; height:15px; border-radius:99px; display:grid; place-items:center; padding:0 4px; }
+  .sbox { display:none; align-items:center; gap:8px; height:32px; padding:0 10px; border-radius:8px; background:var(--card); border:1px solid var(--accent); width:260px; }
+  .sbox.open { display:flex; }
+  .sbox input { background:none; border:0; outline:0; width:100%; }
+  .addb { height:32px; padding:0 12px; border-radius:8px; border:0; background:var(--ink); color:#0a0c0f; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+
+  /* popover */
+  .pop { position:absolute; top:40px; right:0; width:340px; background:var(--panel); border:1px solid var(--line2); border-radius:14px; padding:14px; box-shadow:0 20px 50px rgba(0,0,0,.5); z-index:5; display:none; }
+  .pop.open { display:block; }
+  .pop h4 { font-size:11.5px; font-weight:500; color:var(--muted); margin:12px 0 6px; }
+  .pop h4:first-child { margin-top:0; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .c { height:26px; padding:0 10px; border-radius:99px; border:1px solid var(--line2); background:var(--card); color:var(--muted); cursor:pointer; font-weight:500; font-size:12.5px; }
+  .c.on { background:var(--accent); border-color:var(--accent); color:var(--on); font-weight:600; }
+  .pf { display:flex; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+  .link { background:none; border:0; color:var(--muted); cursor:pointer; }
+  .link:hover { color:var(--ink); }
+
+  .pills { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .pills:empty { display:none; }
+  .pill { display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 6px 0 10px; border-radius:99px; background:var(--card2); border:1px solid var(--line2); font-size:12.5px; }
+  .pill button { border:0; background:none; color:var(--muted); cursor:pointer; width:16px; height:16px; border-radius:99px; line-height:1; }
+  .pill button:hover { background:var(--line2); color:var(--ink); }
+
+  /* list */
+  .day { position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; padding:14px 6px 6px; background:var(--bg); color:var(--muted); font-size:12px; font-weight:500; }
+  .day b { color:var(--ink); font-weight:500; }
+  .grp { background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  .it { display:flex; align-items:center; gap:11px; padding:7px 12px; min-height:46px; border-top:1px solid var(--line); cursor:pointer; }
+  .it:first-child { border-top:0; }
+  .it:hover { background:var(--card2); }
+  .it:first-child:hover { border-radius:12px 12px 0 0; } .it:last-child:hover { border-radius:0 0 12px 12px; } .it:only-child:hover { border-radius:12px; }
+  .tile { width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font-size:12.5px; font-weight:600; flex:none; }
+  .mid { flex:1; min-width:0; }
+  .mid b { font-weight:500; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mid span { color:var(--muted); font-size:12px; }
+  .amt { font-weight:500; }
+  .amt.in { color:var(--accent); }
+  .ed { opacity:0; border:0; background:none; color:var(--muted); width:28px; height:28px; border-radius:7px; cursor:pointer; display:grid; place-items:center; }
+  .it:hover .ed { opacity:1; }
+  .ed:hover { background:var(--line2); color:var(--ink); }
+  .empty { text-align:center; color:var(--muted); padding:40px 0; }
+  @media (max-width:900px) { .app { grid-template-columns:1fr; } .side { display:none; } main { padding:14px 12px 40px; } .pop { width:min(340px, calc(100vw - 24px)); } .sbox { width:100%; position:absolute; inset:0; z-index:2; height:32px; } .ed { display:none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">M</div>Moaney</div>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a>
+    <a class="on" href="#"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reports</a>
+    <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>Wallets</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</a>
+    <div class="grow"></div>
+    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Settings</a>
+  </aside>
+  <main>
+    <div class="top">
+      <h1>History</h1>
+      <label class="sbox" id="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search description" autocomplete="off"></label>
+      <button class="ib" id="sbtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <button class="ib" id="fbtn" aria-label="Filters" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></svg><span class="dotb" id="fdot" hidden></span></button>
+      <button class="addb"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+
+      <div class="pop" id="pop">
+        <h4>Type</h4><div class="chips" data-k="t"><button class="c on" data-v="">All</button><button class="c" data-v="out">Out</button><button class="c" data-v="in">In</button><button class="c" data-v="mv">Moves</button></div>
+        <h4>Wallet</h4><div class="chips" data-k="w"><button class="c on" data-v="">All</button><button class="c" data-v="Cash">Cash</button><button class="c" data-v="BCA">BCA</button><button class="c" data-v="GoPay">GoPay</button></div>
+        <h4>Category</h4><div class="chips" data-k="c"><button class="c on" data-v="">All</button><button class="c" data-v="Food">Food</button><button class="c" data-v="Lifestyle">Lifestyle</button><button class="c" data-v="Transport">Transport</button><button class="c" data-v="Family Support">Family Support</button></div>
+        <h4>View</h4><div class="chips" data-k="v"><button class="c on" data-v="date">By date</button><button class="c" data-v="flat">Flat list</button></div>
+        <div class="pf"><button class="link" id="clr">Clear all</button><button class="addb" id="done">Done</button></div>
+      </div>
+    </div>
+    <div class="pills" id="pills"></div>
+    <div id="list"></div>
+  </main>
+</div>
+<script>
+const D=[
+ ['2026-12-05','Ayam 1,5 kg','Food','Cash',60000,'Typed'],
+ ['2026-12-02','Doomsday 2','Lifestyle','Cash',90000,'Typed'],['2026-12-02','Ayam','Food','Cash',40000,'Typed'],['2026-12-02','Jajan Pukis','Food','Cash',12000,'Typed'],
+ ['2026-12-01','Tahu tek','Food','Cash',13000,'Typed'],['2026-12-01','Nasbung','Food','Cash',15000,'Typed'],['2026-12-01','Nasbung','Food','Cash',15000,'Typed'],['2026-12-01','Barber','Lifestyle','Cash',40000,'Manual'],['2026-12-01','Giveaway','Family Support','Cash',2000002,'Manual'],
+ ['2026-11-30','Gojek to terminal','Transport','GoPay',47000,'Import'],['2026-11-30','Gasoline','Transport','Cash',43000,'Import'],
+ ['2026-11-29','Salary','Income','BCA',8000000,'Manual','in'],['2026-11-29','Nasi ayam','Food','Cash',18000,'Typed'],['2026-11-29','Kopi','Food','GoPay',28000,'Typed'],
+ ['2026-11-28','Parkir','Transport','Cash',3000,'Typed'],['2026-11-28','Nasbung','Food','Cash',16000,'Typed']
+];
+const col={Food:['#6ee7b7','rgba(110,231,183,.14)'],Lifestyle:['#c79bff','rgba(199,155,255,.14)'],Transport:['#7aa2ff','rgba(122,162,255,.14)'],'Family Support':['#f5c06a','rgba(245,192,106,.14)'],Income:['#6ee7b7','rgba(110,231,183,.14)']};
+const rp=n=>'Rp'+n.toLocaleString('en-US');
+const dl=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const $=s=>document.querySelector(s), st={w:'',c:'',t:'',v:'date',q:''};
+const pen='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const item=r=>`<div class="it"><span class="tile" style="color:${col[r[2]][0]};background:${col[r[2]][1]}">${r[1][0]}</span><span class="mid"><b>${r[1]}</b><span>${r[2]} · ${r[3]}${st.v==='flat'?' · '+dl(r[0]):''} · ${r[5]}</span></span><span class="amt ${r[6]?'in':''}">${r[6]?'+':''}${rp(r[4])}</span><button class="ed" aria-label="Edit">${pen}</button></div>`;
+function render(){
+  const rows=D.filter(r=>(!st.w||r[3]===st.w)&&(!st.c||r[2]===st.c)&&(!st.q||r[1].toLowerCase().includes(st.q))&&(!st.t||(st.t==='in'?r[6]:st.t==='out'?!r[6]:false)));
+  let h='';
+  if(!rows.length) h='<div class="empty">Nothing matches these filters.</div>';
+  else if(st.v==='flat') h='<div class="grp" style="margin-top:6px">'+rows.map(item).join('')+'</div>';
+  else for(const d of [...new Set(rows.map(r=>r[0]))]){const g=rows.filter(r=>r[0]===d);h+=`<div class="day"><span>${dl(d)}</span><b>${rp(g.filter(x=>!x[6]).reduce((a,x)=>a+x[4],0))}</b></div><div class="grp">${g.map(item).join('')}</div>`;}
+  $('#list').innerHTML=h;
+  const act=[['t',{out:'Out',in:'In',mv:'Moves'}[st.t]],['w',st.w],['c',st.c]].filter(x=>st[x[0]]);
+  $('#pills').innerHTML=act.map(([k,l])=>`<span class="pill">${l}<button data-k="${k}" aria-label="Remove">×</button></span>`).join('');
+  $('#fdot').hidden=!act.length; $('#fdot').textContent=act.length;
+  document.querySelectorAll('.chips').forEach(g=>[...g.children].forEach(b=>b.classList.toggle('on',b.dataset.v===st[g.dataset.k])));
+}
+$('#fbtn').onclick=e=>{e.stopPropagation();const o=$('#pop').classList.toggle('open');$('#fbtn').classList.toggle('on',o);$('#fbtn').setAttribute('aria-expanded',o)};
+$('#pop').onclick=e=>{e.stopPropagation();const b=e.target.closest('.chips button');if(b){st[b.parentNode.dataset.k]=b.dataset.v;render()}};
+const closePop=()=>{$('#pop').classList.remove('open');$('#fbtn').classList.remove('on')};
+document.onclick=closePop; $('#done').onclick=closePop;
+$('#clr').onclick=()=>{Object.assign(st,{w:'',c:'',t:'',v:'date'});render()};
+$('#pills').onclick=e=>{const b=e.target.closest('button');if(b){st[b.dataset.k]='';render()}};
+$('#sbtn').onclick=()=>{$('#sbox').classList.add('open');$('#q').focus()};
+$('#q').onblur=()=>{if(!$('#q').value)$('#sbox').classList.remove('open')};
+$('#q').oninput=e=>{st.q=e.target.value.toLowerCase();render()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closePop();if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#sbtn').click()}});
+render();
+</script>
+</body>
+</html>

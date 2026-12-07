@@ -20,7 +20,7 @@ export function TxnRow({ t, onOpen, onEdit, showDate }: { t: Txn; onOpen: (t: Tx
     <Tag className={`item${onEdit ? ' with-act' : ''}`} onClick={() => onOpen(t)}>
       <span className="emoji" aria-hidden="true">{emoji}</span>
       <span className="grow">
-        <span className="ellipsis" style={{ display: 'block', fontWeight: 700, fontSize: 15 }}>{title}</span>
+        <span className="ellipsis" style={{ display: 'block', fontWeight: 500, fontSize: 15 }}>{title}</span>
         <span className="muted small ellipsis" style={{ display: 'block' }}>{date}{sub}{t.source.startsWith('import') ? ' · import' : ''}</span>
       </span>
       <span className="col-cat ellipsis">{isTransfer ? 'Transfer' : cat?.name ?? ''}</span>
@@ -29,7 +29,9 @@ export function TxnRow({ t, onOpen, onEdit, showDate }: { t: Txn; onOpen: (t: Tx
       <span className={`amount ${t.type === 'income' ? 'in' : ''}`}>{t.type === 'income' ? '+' : ''}{money(t.amount)}</span>
       {onEdit && (
         <span className="col-act">
-          <button type="button" className="act-btn" aria-label={`Edit ${title}`} onClick={(e) => { e.stopPropagation(); onEdit(t); }}>✎ Edit</button>
+          <button type="button" className="act-btn edit-ico" aria-label={`Edit ${title}`} onClick={(e) => { e.stopPropagation(); onEdit(t); }}>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
+          </button>
         </span>
       )}
     </Tag>

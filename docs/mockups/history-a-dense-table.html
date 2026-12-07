@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moaney – History (A: Dense table, inline filter bar)</title>
+<style>
+  :root { --bg:#0a0c0f; --panel:#0f1215; --card:#14181c; --card2:#191e23; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13); --ink:#eceef0; --muted:#8a929b; --faint:#5b626b; --accent:#6ee7b7; --on:#062a1e; --in:#6ee7b7; }
+  * { box-sizing:border-box; margin:0; }
+  [hidden] { display:none !important; }
+  body { background:var(--bg); color:var(--ink); font:13px/1.4 Inter, system-ui, "Segoe UI", sans-serif; font-feature-settings:"tnum" 1; -webkit-font-smoothing:antialiased; }
+  button, input, select { font:inherit; color:inherit; }
+  svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .app { display:grid; grid-template-columns:216px 1fr; min-height:100vh; }
+  .side { background:var(--panel); border-right:1px solid var(--line); padding:18px 12px; display:flex; flex-direction:column; gap:2px; position:sticky; top:0; height:100vh; }
+  .brand { display:flex; gap:9px; align-items:center; padding:2px 8px 16px; font-weight:600; font-size:15px; }
+  .logo { width:24px; height:24px; border-radius:7px; background:linear-gradient(135deg,#6ee7b7,#2fae85); color:var(--on); display:grid; place-items:center; font-weight:700; font-size:12px; }
+  .side a { display:flex; gap:10px; align-items:center; padding:7px 9px; border-radius:8px; color:var(--muted); text-decoration:none; font-weight:500; }
+  .side a.on { background:var(--card2); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line); }
+  .side a.on svg { stroke:var(--accent); }
+  .grow { flex:1; }
+
+  main { padding:20px 28px 40px; max-width:1400px; width:100%; margin:0 auto; }
+  .bar { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  h1 { font-size:20px; font-weight:600; letter-spacing:-.02em; margin-right:auto; }
+  .count { color:var(--muted); font-weight:400; margin-left:8px; font-size:13px; }
+  .btn { display:inline-flex; align-items:center; gap:7px; height:32px; padding:0 11px; border-radius:8px; background:var(--card); border:1px solid var(--line2); cursor:pointer; font-weight:500; }
+  .btn:hover { border-color:var(--muted); }
+  .btn.on { background:var(--card2); border-color:var(--accent); }
+  .badge { background:var(--accent); color:var(--on); border-radius:99px; font-size:11px; font-weight:700; min-width:16px; height:16px; display:grid; place-items:center; padding:0 5px; }
+  .search { display:flex; align-items:center; gap:8px; height:32px; width:240px; padding:0 10px; border-radius:8px; background:var(--card); border:1px solid var(--line2); }
+  .search input { background:none; border:0; outline:0; width:100%; }
+  .search svg { color:var(--muted); }
+  kbd { font:500 11px Inter; color:var(--muted); border:1px solid var(--line2); border-radius:5px; padding:0 5px; }
+  .primary { background:var(--ink); color:#0a0c0f; border-color:var(--ink); }
+
+  /* filter bar: hidden by default, slides open */
+  .filters { display:grid; grid-template-rows:0fr; transition:grid-template-rows .18s ease; }
+  .filters.open { grid-template-rows:1fr; margin-bottom:12px; }
+  .filters > div { overflow:hidden; }
+  .frow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  select { height:30px; border-radius:8px; background:var(--card2); border:1px solid var(--line2); padding:0 8px; }
+  .seg { display:inline-flex; background:var(--card2); border:1px solid var(--line); border-radius:8px; padding:2px; gap:2px; }
+  .seg button { border:0; background:none; color:var(--muted); height:24px; padding:0 11px; border-radius:6px; cursor:pointer; font-weight:500; }
+  .seg button.on { background:var(--card); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line2); }
+  .sp { flex:1; }
+  .link { background:none; border:0; color:var(--muted); cursor:pointer; }
+  .link:hover { color:var(--ink); }
+
+  /* table */
+  .tbl { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .row { display:grid; grid-template-columns:minmax(0,2.4fr) minmax(0,1.2fr) minmax(0,1fr) 70px 120px 36px; gap:12px; align-items:center; padding:0 14px; height:34px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .head { height:30px; color:var(--muted); font-weight:500; font-size:12px; background:var(--panel); position:sticky; top:0; }
+  .day { height:28px; background:var(--panel); color:var(--muted); font-size:12px; font-weight:500; display:flex; align-items:center; justify-content:space-between; padding:0 14px; border-top:1px solid var(--line); }
+  .data:hover { background:var(--card2); }
+  .desc { display:flex; align-items:center; gap:9px; min-width:0; font-weight:500; }
+  .desc span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dot { width:8px; height:8px; border-radius:99px; flex:none; }
+  .m { color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .r { text-align:right; }
+  .amt { text-align:right; font-weight:500; }
+  .amt.in { color:var(--in); }
+  .edit { opacity:0; border:0; background:none; color:var(--muted); cursor:pointer; width:28px; height:26px; border-radius:6px; display:grid; place-items:center; }
+  .data:hover .edit { opacity:1; }
+  .edit:hover { background:var(--line2); color:var(--ink); }
+  .flat .day { display:none; }
+
+  @media (max-width:900px) {
+    .app { grid-template-columns:1fr; } .side { display:none; }
+    main { padding:14px 12px 40px; }
+    .search { width:auto; flex:1; }
+    .row { grid-template-columns:minmax(0,1fr) 110px; height:auto; min-height:44px; padding:6px 12px; }
+    .row .m, .row .edit, .head { display:none; }
+    .row .desc { flex-direction:column; align-items:flex-start; gap:0; }
+    .row .desc small { color:var(--muted); font-weight:400; font-size:12px; }
+  }
+  @media (min-width:901px) { .row .desc small { display:none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">M</div>Moaney</div>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a>
+    <a class="on" href="#"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reports</a>
+    <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>Wallets</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</a>
+    <div class="grow"></div>
+    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Settings</a>
+  </aside>
+  <main>
+    <div class="bar">
+      <h1>History<span class="count" id="count"></span></h1>
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search description" autocomplete="off"><kbd>/</kbd></label>
+      <button class="btn" id="ftoggle" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></svg>Filters<span class="badge" id="fbadge" hidden>0</span></button>
+      <button class="btn primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+    </div>
+
+    <div class="filters" id="filters"><div>
+      <div class="frow">
+        <select id="fw"><option value="">All wallets</option><option>Cash</option><option>BCA</option><option>GoPay</option></select>
+        <select id="fc"><option value="">All categories</option><option>Food</option><option>Lifestyle</option><option>Transport</option><option>Family Support</option></select>
+        <div class="seg" id="ftype"><button class="on" data-v="">All</button><button data-v="out">Out</button><button data-v="in">In</button><button data-v="mv">Moves</button></div>
+        <span class="sp"></span>
+        <div class="seg" id="fview"><button class="on" data-v="date">By date</button><button data-v="flat">Flat list</button></div>
+        <button class="link" id="fclear">Clear</button>
+      </div>
+    </div></div>
+
+    <div class="tbl" id="tbl"></div>
+  </main>
+</div>
+<script>
+const D=[
+ ['2026-12-05','Ayam 1,5 kg','Food','Cash',60000,'Typed'],
+ ['2026-12-02','Doomsday 2','Lifestyle','Cash',90000,'Typed'],['2026-12-02','Ayam','Food','Cash',40000,'Typed'],['2026-12-02','Jajan Pukis','Food','Cash',12000,'Typed'],
+ ['2026-12-01','Tahu tek','Food','Cash',13000,'Typed'],['2026-12-01','Nasbung','Food','Cash',15000,'Typed'],['2026-12-01','Nasbung','Food','Cash',15000,'Typed'],['2026-12-01','Barber','Lifestyle','Cash',40000,'Manual'],['2026-12-01','Giveaway','Family Support','Cash',2000002,'Manual'],
+ ['2026-11-30','Gojek to terminal','Transport','GoPay',47000,'Import'],['2026-11-30','Gasoline','Transport','Cash',43000,'Import'],
+ ['2026-11-29','Salary','Income','BCA',8000000,'Manual','in'],['2026-11-29','Nasi ayam','Food','Cash',18000,'Typed'],['2026-11-29','Kopi','Food','GoPay',28000,'Typed'],
+ ['2026-11-28','Parkir','Transport','Cash',3000,'Typed'],['2026-11-28','Nasbung','Food','Cash',16000,'Typed']
+];
+const col={Food:'#6ee7b7',Lifestyle:'#c79bff',Transport:'#7aa2ff','Family Support':'#f5c06a',Income:'#6ee7b7'};
+const rp=n=>'Rp'+n.toLocaleString('en-US');
+const dl=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const $=s=>document.querySelector(s), st={w:'',c:'',t:'',v:'date',q:''};
+const ico='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+function render(){
+  const rows=D.filter(r=>(!st.w||r[3]===st.w)&&(!st.c||r[2]===st.c)&&(!st.q||r[1].toLowerCase().includes(st.q))&&(!st.t||(st.t==='in'?r[6]:st.t==='out'?!r[6]:false)));
+  let h='<div class="row head"><span>Description</span><span>Category</span><span>Wallet</span><span>Source</span><span class="r">Amount</span><span></span></div>', last='';
+  for(const r of rows){
+    if(st.v==='date'&&r[0]!==last){last=r[0];const tot=rows.filter(x=>x[0]===r[0]&&!x[6]).reduce((a,x)=>a+x[4],0);h+=`<div class="day"><span>${dl(r[0])}</span><span>${rp(tot)}</span></div>`;}
+    h+=`<div class="row data"><span class="desc"><i class="dot" style="background:${col[r[2]]}"></i><span>${r[1]}<small>${r[2]} · ${r[3]}</small></span></span><span class="m">${r[2]}</span><span class="m">${r[3]}</span><span class="m">${r[5]}</span><span class="amt ${r[6]?'in':''}">${r[6]?'+':''}${rp(r[4])}</span><button class="edit" aria-label="Edit">${ico}</button></div>`;
+  }
+  $('#tbl').className='tbl'+(st.v==='flat'?' flat':'');
+  $('#tbl').innerHTML=h;
+  $('#count').textContent=rows.length+' entries';
+  const n=[st.w,st.c,st.t].filter(Boolean).length; $('#fbadge').hidden=!n; $('#fbadge').textContent=n;
+}
+$('#ftoggle').onclick=()=>{const o=$('#filters').classList.toggle('open');$('#ftoggle').classList.toggle('on',o);$('#ftoggle').setAttribute('aria-expanded',o)};
+$('#fw').onchange=e=>{st.w=e.target.value;render()}; $('#fc').onchange=e=>{st.c=e.target.value;render()};
+$('#q').oninput=e=>{st.q=e.target.value.toLowerCase();render()};
+for(const [id,k] of [['#ftype','t'],['#fview','v']]) $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;st[k]=b.dataset.v;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));render()};
+$('#fclear').onclick=()=>{Object.assign(st,{w:'',c:'',t:''});$('#fw').value=$('#fc').value='';[...$('#ftype').children].forEach((x,i)=>x.classList.toggle('on',!i));render()};
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}});
+render();
+</script>
+</body>
+</html>

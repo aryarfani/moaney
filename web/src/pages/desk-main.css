@@ -1,5 +1,5 @@
 /* Phone defaults: these wrappers are invisible so the mobile layout is unchanged. */
-.home-grid, .home-col, .hist-filters, .add-grid, .add-main { display: contents; }
+.home-grid, .home-col, .add-grid, .add-main { display: contents; }
 .desk-only, .txn-head { display: none; }
 .col-cat, .col-wallet, .col-src, .col-act { display: none; }
 .review-card { order: 1; }
@@ -28,17 +28,15 @@
   .txn-head.with-act, .txn-table .item.with-act { grid-template-columns: 40px minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 90px 130px 84px; }
   .txn-head.with-act span:last-child { text-align: center; }
   .txn-head.with-act span:nth-last-child(2), .txn-head.with-act .th:nth-last-child(2) { text-align: right; }
-  .hist-filters > select.hist-sort { flex: 0 1 220px; }
   .col-act { display: flex; justify-content: center; }
   .home-main .txn-table .item { grid-template-columns: 40px minmax(0, 2fr) minmax(0, 1.2fr) 130px; }
   .home-main .txn-table .col-wallet, .home-main .txn-table .col-src { display: none; }
   .txn-table .item:hover { background: var(--chip); }
 
   /* History: filters in one row */
-  .hist-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .hist-filters > .input { flex: 1 1 240px; width: auto; }
   .hist-filters > .row { flex: 2 1 360px; }
-  .hist-filters > .seg { flex: 0 0 auto; min-width: 280px; }
+  .hist-filters > .seg { flex: 0 0 auto; min-width: 240px; }
+  .hist-filters > select.hist-sort { flex: 0 1 220px; }
 
   /* Add: input and parsed entries beside the tips */
   .add-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 28%, 440px); gap: 20px; align-items: start; }
@@ -49,4 +47,57 @@
 
   /* Forms stay readable, not stretched across the screen */
   .screen > form.card { max-width: 640px; }
+}
+
+/* ---- History: compact toolbar, hidden filters, dense single table ---- */
+.hist-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.hist-bar h1 { flex: 1 0 100%; margin-right: auto; font-size: 20px; }
+.hist-count { margin-left: 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.hist-bar .btn { min-height: 34px; padding: 0 12px; border-radius: 9px; font-size: 13px; gap: 7px; }
+.hist-bar .btn.on { border-color: var(--accent); }
+.hist-bar .hist-add { display: none; background: var(--ink); color: var(--bg); }
+.hist-badge { min-width: 16px; height: 16px; padding: 0 5px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.hist-search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--card); flex: 1 1 0; color: var(--muted); }
+.hist-search:focus-within { border-color: var(--accent); }
+.hist-search input { flex: 1; width: 0; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); }
+.hist-search kbd { font: 500 11px 'Inter Variable', Inter, sans-serif; border: 1px solid var(--line-2); border-radius: 5px; padding: 0 5px; }
+
+.hist-fpanel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.18s ease, visibility 0.18s; }
+.hist-fpanel.open { grid-template-rows: 1fr; visibility: visible; }
+.hist-fpanel > div { min-height: 0; overflow: hidden; }
+.hist-fpanel.open > div { overflow: visible; }
+.hist-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.hist-filters > * { flex: 1 1 100%; }
+.hist-filters > .seg { min-width: 0; }
+.hist-filters .seg button { white-space: nowrap; padding: 0 12px; }
+.hist-filters .input { min-height: 38px; }
+.hist-clear { flex: 0 0 auto; background: none; border: 0; color: var(--muted); cursor: pointer; font-weight: 500; }
+.hist-clear:hover { color: var(--ink); }
+
+.hist-tbl.card.flush { padding: 0; overflow: clip; }
+.hist-tbl .day { margin: 0; height: 28px; align-items: center; padding: 0 14px; background: var(--panel); border-top: 1px solid var(--line); font-size: 12px; }
+.hist-tbl > section:first-of-type > .day { border-top: 0; }
+.hist-tbl .item { min-height: 44px; padding: 4px 14px; border-bottom: 0; border-top: 1px solid var(--line); }
+.hist-tbl .day + .item, .hist-tbl .txn-head + .item { border-top: 0; }
+.hist-tbl .emoji { width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
+.hist-tbl .item .grow > span:first-child { font-size: 14px !important; }
+.hist-tbl .edit-ico { width: 28px; min-height: 26px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-color: transparent; background: none; color: var(--muted); }
+.hist-tbl .edit-ico:hover { background: var(--line-2); color: var(--ink); border-color: transparent; }
+
+@media (min-width: 1024px) {
+  .hist-bar { margin-bottom: 2px; }
+  .hist-bar .hist-add { display: inline-flex; }
+  .hist-bar h1 { flex: 0 1 auto; }
+  .hist-search { flex: 1 1 180px; max-width: 280px; }
+  .hist-fpanel.open { margin-bottom: 2px; }
+  .hist-filters > * { flex: 0 0 auto; }
+  .hist-filters > .row { flex: 1 1 320px; }
+  .hist-filters > .hist-clear { margin-left: auto; }
+  .hist-tbl .txn-head { height: 30px; margin: 0; padding: 0 14px; background: var(--panel); position: sticky; top: 0; z-index: 1; }
+  .hist-tbl .txn-head.with-act, .hist-tbl .item.with-act { grid-template-columns: 24px minmax(0, 2.4fr) minmax(0, 1.2fr) minmax(0, 1fr) 70px 120px 36px; column-gap: 12px; min-height: 34px; padding: 0 14px; }
+  .hist-tbl .emoji { width: 22px; height: 22px; border-radius: 6px; font-size: 13px; background: none; box-shadow: none; }
+  .hist-tbl .item .grow > span:last-child { display: none !important; }
+  .hist-tbl .item .col-cat, .hist-tbl .item .col-wallet, .hist-tbl .item .col-src { font-size: 13px; color: var(--muted); }
+  .hist-tbl .edit-ico { opacity: 0; }
+  .hist-tbl .item:hover .edit-ico, .hist-tbl .edit-ico:focus-visible { opacity: 1; }
 }
