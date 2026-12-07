@@ -79,7 +79,7 @@ export function WalletsPage() {
       )}
 
       {adding ? (
-        <form className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }} onSubmit={(e) => { e.preventDefault(); void add(); }}>
+        <form className="card form-2" onSubmit={(e) => { e.preventDefault(); void add(); }}>
           <div className="field"><label htmlFor="wn">Name</label><input id="wn" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoFocus /></div>
           <div className="field"><label htmlFor="wk">Type</label>
             <select id="wk" className="input" value={kind} onChange={(e) => setKind(e.target.value)}>{KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>

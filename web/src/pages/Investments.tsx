@@ -180,7 +180,7 @@ function AddHolding({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
 
   return (
     <Sheet title="Add holding" onClose={onClose}>
-      <form className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }} onSubmit={(e) => { e.preventDefault(); if (ready) void save(); }}>
+      <form className="card form-2" onSubmit={(e) => { e.preventDefault(); if (ready) void save(); }}>
         <div className="field"><label htmlFor="hs">Symbol</label><input id="hs" className="input" value={symbol} onChange={(e) => setSymbol(e.target.value)} maxLength={30} placeholder="BBCA" autoFocus /></div>
         <div className="field"><label htmlFor="hn">Name (optional)</label><input id="hn" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></div>
         <div className="field"><label htmlFor="hk">Type</label>
@@ -323,7 +323,7 @@ function TradeSheet({ id, kind, onClose, onSaved }: { id: number; kind: TradeKin
 
   return (
     <Sheet title={kind === 'income' ? 'Record income' : TRADE_LABEL[kind]} onClose={onClose}>
-      <form className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }} onSubmit={(e) => { e.preventDefault(); if (ready) void save(); }}>
+      <form className="card form-2" onSubmit={(e) => { e.preventDefault(); if (ready) void save(); }}>
         {kind !== 'income' && <div className="field"><label htmlFor="tu">How many</label><input id="tu" className="input" inputMode="decimal" value={units} onChange={(e) => setUnits(e.target.value)} placeholder="23" autoFocus /></div>}
         <div className="field"><label htmlFor="ta">{amountLabel}</label><AmountInput id="ta" className="input" value={amount} onChange={setAmount} placeholder="0" autoFocus={kind === 'income'} /></div>
         <div className="field"><label htmlFor="td">Date</label><input id="td" className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
@@ -355,7 +355,7 @@ function PriceSheet({ id, onClose, onSaved }: { id: number; onClose: () => void;
 
   return (
     <Sheet title="Update price" onClose={onClose}>
-      <form className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }} onSubmit={(e) => { e.preventDefault(); if (minor !== null) void save(); }}>
+      <form className="card form-2" onSubmit={(e) => { e.preventDefault(); if (minor !== null) void save(); }}>
         <div className="field"><label htmlFor="pp">Price for one unit (Rp)</label><AmountInput id="pp" className="input" value={price} onChange={setPrice} placeholder="0" autoFocus /></div>
         <div className="field"><label htmlFor="pd">As of</label><input id="pd" className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
         {error && <div className="err" role="alert">{error}</div>}

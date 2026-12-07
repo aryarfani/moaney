@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moaney – Home (2: Bold and friendly)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f1ec;
+    --card: #ffffff;
+    --ink: #14141a;
+    --muted: #6f6f7a;
+    --line: #e6e3dc;
+    --brand: #5b3df5;      /* electric violet */
+    --brand-2: #8a6bff;
+    --lime: #c8f169;
+    --pink: #ffb3c7;
+    --sky: #a9d6ff;
+    --sun: #ffd76a;
+    --good: #0a9e6a;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.4 "Plus Jakarta Sans", system-ui, "Segoe UI", sans-serif; font-weight: 500; -webkit-font-smoothing: antialiased; }
+  svg { display: block; }
+  .app { display: grid; grid-template-columns: 96px 1fr; min-height: 100vh; }
+
+  /* icon rail */
+  .rail { padding: 22px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; position: sticky; top: 0; height: 100vh; }
+  .logo { width: 46px; height: 46px; border-radius: 16px; background: var(--ink); color: var(--lime); display: grid; place-items: center; font-weight: 800; font-size: 20px; margin-bottom: 14px; }
+  .rail a { width: 56px; padding: 9px 0 7px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); text-decoration: none; font-size: 11px; font-weight: 700; }
+  .rail a svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rail a.on { background: var(--ink); color: #fff; }
+  .rail a:hover:not(.on) { background: rgba(0,0,0,.05); color: var(--ink); }
+  .grow { flex: 1; }
+
+  main { padding: 28px 36px 48px 12px; max-width: 1160px; width: 100%; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .eyebrow { color: var(--muted); font-weight: 600; font-size: 14px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
+  .add { display: inline-flex; align-items: center; gap: 8px; background: var(--brand); color: #fff; border: 0; border-radius: 99px; padding: 14px 22px; font: 700 15px "Plus Jakarta Sans", sans-serif; cursor: pointer; box-shadow: 0 8px 20px -8px rgba(91,61,245,.7); }
+  .add span { font-size: 20px; line-height: 0; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .card { background: var(--card); border-radius: 28px; padding: 22px 24px; }
+  .label { font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .label a { color: var(--brand); text-decoration: none; font-weight: 700; font-size: 14px; }
+
+  /* hero */
+  .hero { grid-column: span 7; background: var(--brand); color: #fff; position: relative; overflow: hidden; min-height: 270px; display: flex; flex-direction: column; justify-content: space-between; }
+  .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; }
+  .hero::before { width: 300px; height: 300px; right: -90px; top: -110px; background: var(--brand-2); opacity: .55; }
+  .hero::after { width: 170px; height: 170px; right: 24px; bottom: -80px; background: var(--lime); opacity: .95; }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .t { font-weight: 600; opacity: .85; }
+  .hero .big { font-size: 64px; font-weight: 800; letter-spacing: -.05em; line-height: 1; margin: 6px 0 10px; }
+  .hero .big small { font-size: .42em; font-weight: 700; opacity: .75; margin-right: 6px; letter-spacing: 0; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.18); border-radius: 99px; padding: 6px 12px; font-size: 13.5px; font-weight: 700; backdrop-filter: blur(4px); }
+  .tag.lime { background: var(--lime); color: var(--ink); }
+  .hero .foot { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* mini stat cards */
+  .stat { grid-column: span 5; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .mini { border-radius: 28px; padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; min-height: 130px; }
+  .mini .t { font-weight: 700; font-size: 14px; opacity: .75; }
+  .mini .v { font-size: 30px; font-weight: 800; letter-spacing: -.04em; line-height: 1.05; }
+  .mini .s { font-size: 13px; font-weight: 600; opacity: .7; margin-top: 4px; }
+  .m-sun { background: var(--sun); } .m-sky { background: var(--sky); }
+  .m-wide { grid-column: span 2; background: var(--ink); color: #fff; flex-direction: row; align-items: center; gap: 16px; min-height: 0; padding: 18px 22px; border-radius: 28px; }
+  .m-wide .v { font-size: 22px; }
+  .m-wide .ico { width: 46px; height: 46px; border-radius: 16px; background: var(--lime); color: var(--ink); display: grid; place-items: center; flex: none; }
+  .m-wide .ico svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* log again */
+  .log { grid-column: span 12; padding: 18px 22px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .log .t { font-weight: 700; white-space: nowrap; margin-right: 4px; }
+  .chip { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 99px; padding: 8px 18px 8px 8px; cursor: pointer; white-space: nowrap; font-weight: 700; transition: transform .12s; }
+  .chip:hover { transform: translateY(-2px); }
+  .chip span { color: var(--muted); font-weight: 600; font-size: 13px; margin-left: 4px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .av svg { width: 17px; height: 17px; stroke: var(--ink); fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+
+  .today { grid-column: span 7; }
+  .cats { grid-column: span 5; }
+  .wallets { grid-column: span 12; }
+  .tx { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .tx:first-of-type { border-top: 0; margin-top: 6px; }
+  .tx .m { flex: 1; }
+  .tx .m b { font-weight: 700; display: block; font-size: 16px; }
+  .tx .m span { color: var(--muted); font-size: 13.5px; font-weight: 600; }
+  .tx .a { font-weight: 800; font-size: 16px; letter-spacing: -.02em; }
+
+  .donutwrap { display: flex; align-items: center; gap: 22px; margin-top: 14px; }
+  .legend { flex: 1; display: grid; gap: 10px; }
+  .legend div { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .legend i { width: 12px; height: 12px; border-radius: 4px; }
+  .legend em { margin-left: auto; font-style: normal; color: var(--muted); font-weight: 700; }
+
+  .wgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+  .w { border-radius: 22px; padding: 18px 20px; }
+  .w .n { font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+  .w .n span { font-size: 12px; font-weight: 700; background: rgba(0,0,0,.08); border-radius: 99px; padding: 3px 10px; }
+  .w .v { font-size: 24px; font-weight: 800; letter-spacing: -.04em; margin-top: 26px; }
+
+  @media (max-width: 980px) {
+    .app { grid-template-columns: 1fr; }
+    .rail { display: none; }
+    main { padding: 20px 16px 40px; }
+    .hero, .stat, .today, .cats { grid-column: span 12; }
+    .hero .big { font-size: 48px; }
+    .wgrid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="logo">M</div>
+    <a class="on" href="#"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reports</a>
+    <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>Wallets</a>
+    <div class="grow"></div>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Review</a>
+    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>More</a>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <div class="eyebrow">Friday, 20 November</div>
+        <h1>Good evening, Ary 👋</h1>
+      </div>
+      <button class="add"><span>＋</span> Add payment</button>
+    </div>
+
+    <div class="grid">
+      <section class="card hero">
+        <div class="t">Spent this month</div>
+        <div>
+          <div class="big"><small>Rp</small>1.842.000</div>
+          <div class="foot"><span class="tag lime">↓ Rp272.000 less than last month</span><span class="tag">20 days in</span></div>
+        </div>
+      </section>
+
+      <div class="stat">
+        <div class="mini m-sun"><div class="t">Spent today</div><div><div class="v">Rp47.000</div><div class="s">3 payments</div></div></div>
+        <div class="mini m-sky"><div class="t">Money in</div><div><div class="v">Rp8 jt</div><div class="s">Salary · 1 Nov</div></div></div>
+        <div class="mini m-wide">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div>
+          <div><div class="v">3 payments to review</div><div class="s" style="opacity:.6">Captured from GoPay and myBCA</div></div>
+        </div>
+      </div>
+
+      <section class="card log">
+        <div class="t">Log again</div>
+        <div class="chip"><div class="av" style="background:var(--lime)"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg></div>Nasi ayam<span>18k</span></div>
+        <div class="chip"><div class="av" style="background:var(--sky)"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="12" height="11" rx="2"/><path d="M15 12h3l3 3v5h-6"/><path d="M6 9V4h6v5"/></svg></div>Gasoline<span>43k</span></div>
+        <div class="chip"><div class="av" style="background:var(--sun)"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M9 9H7"/></svg></div>Gojek to terminal<span>47k</span></div>
+        <div class="chip"><div class="av" style="background:var(--pink)"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg></div>Nasbung<span>16k</span></div>
+      </section>
+
+      <section class="card today">
+        <div class="label">Today <a href="#">See all</a></div>
+        <div class="tx"><div class="av" style="background:var(--sun);width:46px;height:46px"><svg viewBox="0 0 24 24"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 9h2a2 2 0 0 1 0 5h-2"/></svg></div><div class="m"><b>Kopi</b><span>Food &amp; drink · GoPay · 19:42</span></div><div class="a">−Rp28.000</div></div>
+        <div class="tx"><div class="av" style="background:var(--lime);width:46px;height:46px"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg></div><div class="m"><b>Nasi ayam</b><span>My Food · Cash · 12:15</span></div><div class="a">−Rp16.000</div></div>
+        <div class="tx"><div class="av" style="background:var(--sky);width:46px;height:46px"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6"/></svg></div><div class="m"><b>Parkir</b><span>Transport · Cash · 08:30</span></div><div class="a">−Rp3.000</div></div>
+      </section>
+
+      <section class="card cats">
+        <div class="label">Where it went <a href="#">Reports</a></div>
+        <div class="donutwrap">
+          <svg width="150" height="150" viewBox="0 0 42 42" id="donut"></svg>
+          <div class="legend">
+            <div><i style="background:var(--brand)"></i>My Food<em>38%</em></div>
+            <div><i style="background:var(--lime)"></i>Transport<em>24%</em></div>
+            <div><i style="background:var(--sun)"></i>Shopping<em>19%</em></div>
+            <div><i style="background:var(--pink)"></i>Bills<em>11%</em></div>
+            <div><i style="background:#d9d6cd"></i>Others<em>8%</em></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card wallets">
+        <div class="label">Wallets <a href="#">Manage</a></div>
+        <div class="wgrid">
+          <div class="w" style="background:var(--sky)"><div class="n">BCA<span>Bank</span></div><div class="v">Rp4.250.000</div></div>
+          <div class="w" style="background:var(--sun)"><div class="n">Jago<span>Bank</span></div><div class="v">Rp1.180.000</div></div>
+          <div class="w" style="background:var(--lime)"><div class="n">GoPay<span>E-wallet</span></div><div class="v">Rp212.000</div></div>
+          <div class="w" style="background:var(--pink)"><div class="n">Cash<span>Cash</span></div><div class="v">Rp85.000</div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  // donut from stroke-dasharray segments
+  const segs=[[38,'#5b3df5'],[24,'#c8f169'],[19,'#ffd76a'],[11,'#ffb3c7'],[8,'#d9d6cd']];
+  const r=15.915, gap=1.2; let off=25, out='';
+  segs.forEach(([p,c])=>{out+=`<circle cx="21" cy="21" r="${r}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.max(p-gap,.1)} ${100-p+gap}" stroke-dashoffset="${off}"/>`; off-=p;});
+  document.getElementById('donut').innerHTML=out+`<text x="21" y="20.5" text-anchor="middle" font-size="5" font-weight="800" fill="#14141a">Rp1,8jt</text><text x="21" y="26" text-anchor="middle" font-size="2.8" font-weight="600" fill="#6f6f7a">this month</text>`;
+</script>
+</body>
+</html>

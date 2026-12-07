@@ -19,7 +19,7 @@
   .d-top .period-pill { order: 2; }
   .d-reports { display: flex; flex-direction: column; gap: 20px; }
   .d-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .d-kpi { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0; white-space: nowrap; }
+  .d-kpi { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 4px 0; white-space: nowrap; }
   .d-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
   .d-left, .d-right { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
   .d-hide { display: none; }
@@ -58,10 +58,10 @@
   .d-links { display: flex; flex-direction: column; gap: 12px; }
   .d-link { display: flex; flex-direction: column; gap: 2px; flex: 1; justify-content: center; text-decoration: none; color: var(--ink); }
   .d-wallets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; background: none; padding: 0; border-radius: 0; }
-  .d-wallets .item { display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'e n' 'a a'; gap: 16px 12px; align-items: center; align-content: space-between; width: auto; min-height: 150px; padding: 20px; background: var(--card); border-radius: 20px; border-bottom: 0; }
+  .d-wallets .item { display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'e n' 'a a'; gap: 16px 12px; align-items: center; align-content: space-between; width: auto; min-height: 150px; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
   .d-wallets .item > .emoji { grid-area: e; width: 44px; height: 44px; }
   .d-wallets .item > .grow { grid-area: n; }
-  .d-wallets .item > .amount { grid-area: a; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .d-wallets .item > .amount { grid-area: a; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
 
   /* ---- Wallet detail: balance and bank check on the left, activity on the right */
   .d-wd { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: start; }
