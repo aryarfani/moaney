@@ -20,7 +20,7 @@ export function TxnRow({ t, onOpen, onEdit, showDate }: { t: Txn; onOpen: (t: Tx
     <Tag className={`item${onEdit ? ' with-act' : ''}`} onClick={() => onOpen(t)}>
       <span className="emoji" aria-hidden="true">{emoji}</span>
       <span className="grow">
-        <span className="ellipsis" style={{ display: 'block', fontWeight: 500, fontSize: 15 }}>{title}</span>
+        <span className="ellipsis" style={{ display: 'block', fontWeight: 500, fontSize: 15 }}>{showDate && <span className="row-date">{new Date(`${t.localDate}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: t.localDate.startsWith(String(new Date().getFullYear())) ? undefined : '2-digit', timeZone: 'UTC' })}</span>}{title}</span>
         <span className="muted small ellipsis" style={{ display: 'block' }}>{date}{sub}{t.source.startsWith('import') ? ' · import' : ''}</span>
       </span>
       <span className="col-cat ellipsis">{isTransfer ? 'Transfer' : cat?.name ?? ''}</span>

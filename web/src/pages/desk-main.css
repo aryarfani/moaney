@@ -101,3 +101,23 @@
   .hist-tbl .edit-ico { opacity: 0; }
   .hist-tbl .item:hover .edit-ico, .hist-tbl .edit-ico:focus-visible { opacity: 1; }
 }
+
+/* Phone History: a one-line table, name + muted category + amount */
+@media not all and (min-width: 1024px) {
+  .hist-tbl .txn-head, .hist-tbl .item { display: grid; grid-template-columns: minmax(0, 1fr) 80px 104px; column-gap: 10px; align-items: center; padding: 0 12px; }
+  .hist-tbl .txn-head { height: 30px; background: var(--panel); font-size: 12px; font-weight: 500; color: var(--muted); }
+  .hist-tbl .txn-head > :nth-child(1), .hist-tbl .txn-head > :nth-child(4), .hist-tbl .txn-head > :nth-child(5), .hist-tbl .txn-head > :nth-child(7) { display: none; }
+  .hist-tbl .txn-head > :nth-child(6) { text-align: right; justify-self: end; }
+  .hist-tbl .item { min-height: 40px; height: 40px; padding: 0 12px; }
+  .hist-tbl .item .emoji { display: none; }
+  .hist-tbl .item .grow > span:last-child { display: none !important; }
+  .hist-tbl .item .col-cat { display: block; font-size: 12px; color: var(--muted); }
+  .hist-tbl .item .amount { font-size: 13.5px; font-weight: 500; text-align: right; }
+  .hist-tbl .day { height: 26px; padding: 0 12px; font-size: 11.5px; }
+  /* flat list: the date shares the name cell, so give the name more room */
+  .hist-tbl:has(.row-date) .txn-head, .hist-tbl .item:has(.row-date) { grid-template-columns: minmax(0, 1fr) 60px 100px; column-gap: 8px; }
+  .hist-tbl .item .row-date { min-width: 40px; margin-right: 6px; font-size: 11px; }
+}
+
+.row-date { display: none; }
+.hist-tbl .row-date { display: inline-block; min-width: 58px; margin-right: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
