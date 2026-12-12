@@ -151,6 +151,16 @@ describe('capture ingest', () => {
     expect((await pending()).count).toBe(2);
   });
 
+  it('drops the same notification posted again within seconds', async () => {
+    const { send, pending } = await boot();
+    const pay = 'Pembayaran Rp28.000 ke Kopi Kenangan berhasil';
+    await send('gopay', pay, 0);
+    await send('gopay', pay, 10 / 60);
+    const { items, count } = await pending();
+    expect(count).toBe(1);
+    expect(items[0]).toMatchObject({ kind: 'new_payment' });
+  });
+
   it('keeps a duplicate flagged when "keep one" cannot record the earlier notification', async () => {
     const { send, pending, post, handle } = await boot();
     const pay = 'Pembayaran Rp28.000 ke Kopi Kenangan berhasil';

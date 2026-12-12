@@ -12,6 +12,8 @@ export type AppKey = keyof typeof APPS;
 export const DEFAULT_NAMES = ['A RIFQI YARZUQ ARFANI'];
 const PAIR_WINDOW_MS = 15 * 60_000;
 const DUP_WINDOW_MS = 5 * 60_000;
+// A repeat this soon is the same notification posted twice: drop it instead of asking.
+const REPEAT_WINDOW_MS = 60_000;
 
 // ---- settings
 
@@ -183,6 +185,7 @@ export function ingest(db: Db, input: IngestInput): NotifRow {
   else kind = p.direction === 'out' ? 'new_payment' : 'new_income';
 
   let pairId: number | null = null;
+  let status = 'pending';
   let partner: NotifRow | undefined;
   if (p.amount && p.direction) {
     partner = db.select().from(notifications).where(and(eq(notifications.status, 'pending'), eq(notifications.amount, p.amount), eq(notifications.direction, p.direction === 'out' ? 'in' : 'out'))).all()
@@ -196,6 +199,7 @@ export function ingest(db: Db, input: IngestInput): NotifRow {
       if (twin) {
         kind = 'possible_duplicate';
         pairId = twin.id;
+        if (Math.abs(ms(twin.receivedAt) - ms(receivedAt)) <= REPEAT_WINDOW_MS) status = 'dismissed';
       }
     }
   }
@@ -211,7 +215,7 @@ export function ingest(db: Db, input: IngestInput): NotifRow {
   }
 
   const row = db.insert(notifications).values({
-    app: input.app, text: input.text, receivedAt, status: 'pending', kind, direction: p.direction, amount: p.amount,
+    app: input.app, text: input.text, receivedAt, status, kind, direction: p.direction, amount: p.amount,
     counterpart: p.counterpart, walletId, categoryId, pairId, billId,
   }).returning().get();
   if (partner) db.update(notifications).set({ kind: 'paired_transfer', pairId: row.id }).where(eq(notifications.id, partner.id)).run();
