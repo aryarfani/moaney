@@ -2,6 +2,12 @@
 
 Replaces the MacroDroid profile (7-day trial) with a small Kotlin app that forwards bank and e-wallet notifications to the Moaney server. Supersedes "Phase B" in `PERSONAL_FINANCE_SPEC.md` section 6.
 
+## Implementation status as of 12 December 2026
+
+The Android app is implemented in the separate local Git worktree named `moaney-android-collector`. Its `collector/` directory is still uncommitted and is absent from `main`. Run `git worktree list` to locate that checkout, then open `collector/README.md` there for build and pairing instructions.
+
+The 9 November debug build passed all nine JVM tests. Android lint reported zero errors and 13 warnings. The build record confirms APK signature verification. Real-phone checks remain pending, including bank package names, screen-off delivery, offline retries, token replacement and recovery after reboot. Section 7 lists the acceptance criteria.
+
 ## 1. Goal and non-goals
 
 **Goal:** when an allowlisted app posts a notification, send its title, text, time and package name to Moaney, reliably, without the user opening anything.
