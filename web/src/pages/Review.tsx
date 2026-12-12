@@ -75,6 +75,12 @@ export function ReviewPage() {
     });
   };
 
+  // The earlier notification is what gets recorded; if it lacks a wallet or category, ask for them in the form.
+  const keepOne = (it: ReviewItem) => {
+    if (it.walletId && it.categoryId) void run(() => capture.keepOne(it.id), 'Kept one');
+    else setEditing(it);
+  };
+
   const startIgnore = (it: ReviewItem) => setIgnoring({ id: it.id, word: it.text.split(/\s+/).slice(0, 3).join(' ') });
 
   // ↑/↓ move through the queue, ← ignores, → adds (keeps one for duplicates).
@@ -91,7 +97,7 @@ export function ReviewPage() {
       } else if (e.key === 'Escape') void run(() => capture.dismiss(selected.id), 'Dismissed');
       else if (e.key === 'ArrowLeft') startIgnore(selected);
       else if (e.key === 'ArrowRight') {
-        if (selected.kind === 'possible_duplicate') void run(() => capture.keepOne(selected.id), 'Kept one');
+        if (selected.kind === 'possible_duplicate') keepOne(selected);
         else setEditing(selected);
       } else return;
       e.preventDefault();
@@ -112,7 +118,7 @@ export function ReviewPage() {
           onEdit={() => setEditing(it)}
           onDismiss={() => void run(() => capture.dismiss(it.id), 'Dismissed')}
           onIgnore={() => startIgnore(it)}
-          onKeepOne={() => run(() => capture.keepOne(it.id), 'Kept one')}
+          onKeepOne={() => keepOne(it)}
           onKeepBoth={() => run(() => capture.keepBoth(it.id), 'Kept both')}
           money={money}
           walletName={(id) => wallet(id)?.name}
@@ -212,11 +218,16 @@ export function ReviewPage() {
               date: editing.receivedAt.slice(0, 10),
               note: '',
             }}
-            onSubmit={(v) => void run(() => capture.editConfirm(editing.id, {
-              type: v.type, amount: toMinor(v.amount), walletId: v.walletId, toWalletId: v.type === 'transfer' ? v.toWalletId : null,
-              categoryId: v.type === 'transfer' ? null : v.categoryId, description: v.description,
-              occurredAt: v.date === editing.receivedAt.slice(0, 10) ? editing.receivedAt : v.date, note: v.note || null,
-            }), 'Added')}
+            onSubmit={(v) => void run(async () => {
+              // For a duplicate, record the earlier notification and drop the repeat.
+              const dup = editing.kind === 'possible_duplicate' && editing.other ? editing.other : null;
+              await capture.editConfirm(dup?.id ?? editing.id, {
+                type: v.type, amount: toMinor(v.amount), walletId: v.walletId, toWalletId: v.type === 'transfer' ? v.toWalletId : null,
+                categoryId: v.type === 'transfer' ? null : v.categoryId, description: v.description,
+                occurredAt: v.date === (dup ?? editing).receivedAt.slice(0, 10) ? (dup ?? editing).receivedAt : v.date, note: v.note || null,
+              });
+              if (dup) await capture.dismiss(editing.id);
+            }, 'Added')}
           />
         </Sheet>
       )}

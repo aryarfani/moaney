@@ -151,6 +151,17 @@ describe('capture ingest', () => {
     expect((await pending()).count).toBe(2);
   });
 
+  it('keeps a duplicate flagged when "keep one" cannot record the earlier notification', async () => {
+    const { send, pending, post, handle } = await boot();
+    const pay = 'Pembayaran Rp28.000 ke Kopi Kenangan berhasil';
+    await send('gopay', pay, 0);
+    handle.raw.prepare('update notifications set wallet_id = null').run();
+    await send('gopay', pay, 4);
+    const id = (await pending()).items[0]!.id;
+    expect((await post(`/api/v1/capture/${id}/keep-one`)).status).toBeGreaterThanOrEqual(400);
+    expect((await pending()).items[0]).toMatchObject({ id, kind: 'possible_duplicate' });
+  });
+
   it('suggests a category, learns from confirmations and proposes a rule after three', async () => {
     const { send, pending, post, cat, agent } = await boot();
     const transport = cat('Household').id;

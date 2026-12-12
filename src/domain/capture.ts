@@ -413,7 +413,7 @@ export function keepOne(db: Db, id: number, actor = 'owner') {
   const row = pendingRow(db, id);
   if (row.kind !== 'possible_duplicate' || !row.pairId) throw new LedgerError('Not flagged as a duplicate');
   const older = db.select().from(notifications).where(eq(notifications.id, row.pairId)).get();
-  db.update(notifications).set({ kind: row.direction === 'in' ? 'new_income' : 'new_payment', pairId: null }).where(eq(notifications.id, id)).run();
+  // Record first: if it throws (no wallet/category), the repeat must stay flagged so the user can retry.
   const txn = older && older.status === 'pending' ? confirmNotification(db, older.id, {}, actor) : null;
   dismissNotification(db, id);
   return txn;
