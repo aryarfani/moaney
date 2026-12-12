@@ -5,7 +5,6 @@ import { BrowserRouter, NavLink, Navigate, Outlet, Route, Routes, useLocation } 
 import { capture } from './api-capture';
 import { api, setCsrf } from './api';
 import { StoreProvider } from './store';
-import { AddPage } from './pages/Add';
 import { ReportsPage } from './pages/Reports';
 import { AskPage } from './pages/Ask';
 import { WalletDetailPage } from './pages/WalletDetail';
@@ -75,7 +74,7 @@ function Shell({ onSignedOut }: { onSignedOut: () => void }) {
             <Route path="sources" element={<SourcesPage />} />
             <Route path="rules" element={<RulesPage />} />
           </Route>
-          <Route path="/add" element={<AddPage />} />
+          <Route path="/add" element={<HistoryPage />} />
           <Route path="/import" element={<ImportPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -86,7 +85,6 @@ function Shell({ onSignedOut }: { onSignedOut: () => void }) {
         <NavLink to="/history"><Icon d="M4 6h16M4 12h16M4 18h10" />History</NavLink>
         <NavLink to="/reports"><Icon d="M5 20V10M12 20V4M19 20v-7" />Reports</NavLink>
         <NavLink to="/wallets"><Icon d="M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14.5h.01" />Wallets</NavLink>
-        <NavLink to="/add"><Icon d="M12 5v14M5 12h14" />Add</NavLink>
         <div className="nav-extra">
           <NavLink to="/review"><Icon d="M5 13l4 4L19 7" />Review{pending > 0 && <b className="nav-badge">{pending}</b>}</NavLink>
           <NavLink to="/ask"><Icon d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />Ask Moaney</NavLink>

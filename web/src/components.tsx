@@ -176,8 +176,8 @@ interface FormValue {
   note: string;
 }
 
-/** `quick`: compact layout, and 1-3 digit amounts mean thousands ("133" -> 133.000). For adding new entries only. `compact`: the compact layout alone. Enter saves from anywhere in the form. */
-export function TxnForm({ initial, submitLabel, onSubmit, busy, quick, compact, autoFocus }: { initial: FormValue; submitLabel: string; onSubmit: (v: FormValue) => void; busy?: boolean; quick?: boolean; compact?: boolean; autoFocus?: boolean }) {
+/** `dockDate`: the narrow Add panel layout (type and category as dropdowns); the date is chosen outside the form and passed in here. `quick`: compact layout, and 1-3 digit amounts mean thousands ("133" -> 133.000). For adding new entries only. `compact`: the compact layout alone. Enter saves from anywhere in the form. */
+export function TxnForm({ initial, submitLabel, onSubmit, busy, quick, compact, autoFocus, dockDate }: { initial: FormValue; submitLabel: string; onSubmit: (v: FormValue) => void; busy?: boolean; quick?: boolean; compact?: boolean; autoFocus?: boolean; dockDate?: string }) {
   const { wallets, categories } = useStore();
   const [v, setV] = useState(initial);
   const set = <K extends keyof FormValue>(k: K, val: FormValue[K]) => setV((p) => ({ ...p, [k]: val }));
@@ -188,12 +188,20 @@ export function TxnForm({ initial, submitLabel, onSubmit, busy, quick, compact, 
   const amountOk = toMinor(amount) !== null && toMinor(amount)! > 0;
   const ready = amountOk && v.walletId && (v.type === 'transfer' ? v.toWalletId && v.toWalletId !== v.walletId : v.categoryId);
   const dense = quick || compact;
-  const save = () => { if (ready && !busy) onSubmit({ ...v, amount }); };
+  const save = () => { if (ready && !busy) onSubmit({ ...v, amount, ...(dockDate ? { date: dockDate } : {}) }); };
+  const dock = dockDate !== undefined;
+  const [noteOpen, setNoteOpen] = useState(initial.note !== '');
+  // In the Add panel the category starts on the most used one, so a typical entry needs no category tap.
+  const firstCat = cats[0]?.id;
+  useEffect(() => {
+    if (dock && v.type !== 'transfer' && v.categoryId === null && firstCat !== undefined) setV((p) => ({ ...p, categoryId: firstCat }));
+  }, [dock, v.type, v.categoryId, firstCat]);
+  const setType = (t: FormValue['type']) => setV((p) => ({ ...p, type: t, categoryId: null, toWalletId: null }));
 
   return (
     <form
-      className={`card${dense ? ' txn-quick' : ''}`}
-      style={dense ? undefined : { display: 'flex', flexDirection: 'column', gap: 12 }}
+      className={`card${dense ? ' txn-quick' : ''}${dock ? ' txn-dock' : ''}`}
+      style={dense || dock ? undefined : { display: 'flex', flexDirection: 'column', gap: 12 }}
       onSubmit={(e) => { e.preventDefault(); save(); }}
       onKeyDown={(e) => {
         // Chips, selects and the date field don't submit on Enter by themselves.
@@ -201,13 +209,15 @@ export function TxnForm({ initial, submitLabel, onSubmit, busy, quick, compact, 
         e.preventDefault();
         save();
       }}>
-      <div className="seg" role="group" aria-label="Type">
-        {(['expense', 'income', 'transfer'] as const).map((t) => (
-          <button type="button" key={t} aria-pressed={v.type === t} onClick={() => setV((p) => ({ ...p, type: t, categoryId: null, toWalletId: null }))}>
-            {t[0]!.toUpperCase() + t.slice(1)}
-          </button>
-        ))}
-      </div>
+      {!dock && (
+        <div className="seg" role="group" aria-label="Type">
+          {(['expense', 'income', 'transfer'] as const).map((t) => (
+            <button type="button" key={t} aria-pressed={v.type === t} onClick={() => setType(t)}>
+              {t[0]!.toUpperCase() + t.slice(1)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="field q-amt">
         <label htmlFor="amt">Amount (Rp)</label>
         <div className="amt-wrap">
@@ -216,6 +226,16 @@ export function TxnForm({ initial, submitLabel, onSubmit, busy, quick, compact, 
         </div>
         {v.amount && !amountOk && <span className="err">Enter a number, e.g. 16.000</span>}
       </div>
+      {dock && (
+        <div className="field q-type">
+          <label htmlFor="typ">Type</label>
+          <select id="typ" className="input" value={v.type} onChange={(e) => setType(e.target.value as FormValue['type'])}>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+            <option value="transfer">Transfer</option>
+          </select>
+        </div>
+      )}
       <div className="field q-wal">
         <label htmlFor="wal">{v.type === 'transfer' ? 'From' : 'Wallet'}</label>
         <select id="wal" className="input" value={v.walletId} onChange={(e) => set('walletId', Number(e.target.value))}>
@@ -232,28 +252,43 @@ export function TxnForm({ initial, submitLabel, onSubmit, busy, quick, compact, 
         </div>
       ) : (
         <div className="field q-cat">
-          <label>Category</label>
-          <div className="chips" role="group" aria-label="Category">
-            {cats.map((c) => (
-              <button type="button" key={c.id} className={`chip ${v.categoryId === c.id ? 'on' : ''}`} aria-pressed={v.categoryId === c.id} onClick={() => set('categoryId', c.id)}>
-                <span aria-hidden="true">{v.categoryId === c.id ? '✓' : c.emoji}</span>{c.name}
-              </button>
-            ))}
-          </div>
+          <label htmlFor={dock ? 'cat' : undefined}>Category</label>
+          {dock ? (
+            <select id="cat" className="input" value={v.categoryId ?? ''} onChange={(e) => set('categoryId', Number(e.target.value) || null)}>
+              {cats.map((c) => <option key={c.id} value={c.id}>{c.emoji} {c.name}</option>)}
+            </select>
+          ) : (
+            <div className="chips" role="group" aria-label="Category">
+              {cats.map((c) => (
+                <button type="button" key={c.id} className={`chip ${v.categoryId === c.id ? 'on' : ''}`} aria-pressed={v.categoryId === c.id} onClick={() => set('categoryId', c.id)}>
+                  <span aria-hidden="true">{v.categoryId === c.id ? '✓' : c.emoji}</span>{c.name}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
       <div className="field q-desc">
-        <label htmlFor="desc">Description</label>
+        {dock ? (
+          <div className="lbl-row">
+            <label htmlFor="desc">Description</label>
+            {!noteOpen && <button type="button" className="link-btn" onClick={() => setNoteOpen(true)}>+ Note</button>}
+          </div>
+        ) : <label htmlFor="desc">Description</label>}
         <input id="desc" className="input" placeholder="Description" value={v.description} onChange={(e) => set('description', e.target.value)} maxLength={200} />
       </div>
-      <div className="field q-date">
-        <label htmlFor="date">Date</label>
-        <input id="date" className="input" type="date" value={v.date} onChange={(e) => set('date', e.target.value)} />
-      </div>
-      <div className="field q-note">
-        <label htmlFor="note">Note</label>
-        <input id="note" className="input" placeholder="Note" value={v.note} onChange={(e) => set('note', e.target.value)} maxLength={1000} />
-      </div>
+      {!dock && (
+        <div className="field q-date">
+          <label htmlFor="date">Date</label>
+          <input id="date" className="input" type="date" value={v.date} onChange={(e) => set('date', e.target.value)} />
+        </div>
+      )}
+      {(!dock || noteOpen) && (
+        <div className="field q-note">
+          <label htmlFor="note">Note</label>
+          <input id="note" className="input" placeholder="Note" autoFocus={dock} value={v.note} onChange={(e) => set('note', e.target.value)} maxLength={1000} />
+        </div>
+      )}
       <button className="btn block q-btn" disabled={!ready || busy}>{submitLabel}</button>
     </form>
   );

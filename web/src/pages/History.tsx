@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { api, type Txn } from '../api';
 import { SearchSelect, TxnRow, TxnSheet } from '../components';
+import { AddPanel, today } from './Add';
 import { useStore } from '../store';
 import './desk-main.css';
 
@@ -32,6 +33,9 @@ export function HistoryPage() {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const nav = useNavigate();
+  const adding = useLocation().pathname === '/add'; // /add is this page with the panel open, so filters and scroll survive
+  const [addDate, setAddDate] = useState(today);
 
   // Sorting by anything but date can't be grouped by day, so grouped always means newest first.
   const query = useMemo(() => ({ q, wallet: walletId, category: categoryId, type, sort: group ? 'date_desc' : sort }), [q, walletId, categoryId, type, group, sort]);
@@ -77,6 +81,15 @@ export function HistoryPage() {
     return out;
   }, [rows]);
 
+  // While adding, a day with no entries gets an empty slot in the list so the gap is visible.
+  const shown = useMemo(() => {
+    if (!adding || days.some((d) => d.date === addDate)) return days;
+    const at = days.findIndex((d) => d.date < addDate);
+    if (at < 0 && more) return days; // older than what is loaded
+    const empty = { date: addDate, items: [] as Txn[], spent: 0 };
+    return at < 0 ? [...days, empty] : [...days.slice(0, at), empty, ...days.slice(at)];
+  }, [days, adding, addDate, more]);
+
   const active = [walletId, categoryId, type].filter(Boolean).length;
   const clearFilters = () => { setWalletId(''); setCategoryId(''); setType(''); };
   const search = useRef<HTMLInputElement>(null);
@@ -90,6 +103,37 @@ export function HistoryPage() {
     document.addEventListener('keydown', k);
     return () => document.removeEventListener('keydown', k);
   }, []);
+  useEffect(() => { if (!adding) setAddDate(today()); }, [adding]); // each opening starts on today
+  // The day being added to, scrolled into view so past entries can be checked while typing.
+  const scrolled = useRef(false);
+  useEffect(() => {
+    const first = !scrolled.current;
+    scrolled.current = adding;
+    if (!adding || (first && addDate === today())) return; // opening on today leaves the scroll position alone
+    document.getElementById(`day-${addDate}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [adding, addDate, days.length]);
+  // The page needs room under the list equal to the sheet's height, which changes with the tab and the review list.
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>('.add-dock');
+    if (!adding || !el) return;
+    const fit = () => document.documentElement.style.setProperty('--dock-h', `${el.offsetHeight}px`);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--dock-h'); };
+  }, [adding]);
+  // A phone keyboard covers fixed elements; lift the sheet by the covered height.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!adding || !vv) return;
+    const fit = () => {
+      const covered = window.innerHeight - vv.height - vv.offsetTop;
+      document.documentElement.style.setProperty('--kb', `${covered > 80 ? Math.round(covered) : 0}px`);
+    };
+    fit();
+    vv.addEventListener('resize', fit);
+    return () => { vv.removeEventListener('resize', fit); document.documentElement.style.removeProperty('--kb'); };
+  }, [adding]);
   const openRow = (x: Txn) => { setEditing(false); setOpen(x); };
   const editRow = (x: Txn) => { setEditing(true); setOpen(x); };
 
@@ -106,7 +150,7 @@ export function HistoryPage() {
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16l-6 8v6l-4-2v-4z" /></svg>
           Filters{active > 0 && <span className="hist-badge" aria-label={`${active} active`}>{active}</span>}
         </button>
-        <Link to="/add" className="btn hist-add">+ Add</Link>
+        <button className="btn hist-add" onClick={() => nav(adding ? '/history' : '/add')} aria-pressed={adding}>+ Add</button>
       </div>
       <div id="hist-filters" className={`hist-fpanel${filtersOpen ? ' open' : ''}`}>
         <div>
@@ -144,15 +188,21 @@ export function HistoryPage() {
             {group ? <span>Amount</span> : <button className="th" onClick={() => sortBy('amount')}>Amount{arrow('amount')}</button>}
             <span />
           </div>
-          {group ? days.map((d) => (
-            <section key={d.date} aria-label={dayLabel(d.date)}>
+          {group ? shown.map((d) => (
+            <section key={d.date} id={`day-${d.date}`} className={adding && d.date === addDate ? 'day-hl' : undefined} aria-label={dayLabel(d.date)}>
               <div className="day"><span>{dayLabel(d.date)}</span><span className="num">{d.spent ? money(d.spent) : ''}</span></div>
+              {d.items.length === 0 && <div className="item day-empty">Nothing logged on this day yet</div>}
               {d.items.map((t) => <TxnRow key={t.id} t={t} onOpen={openRow} onEdit={editRow} />)}
             </section>
           )) : rows.map((t) => <TxnRow key={t.id} t={t} showDate onOpen={openRow} onEdit={editRow} />)}
         </div>
       )}
       {more && <button className="btn ghost" onClick={() => void load(rows.length, false)}>Load more</button>}
+      {adding && (
+        <aside className="add-dock" aria-label="Add entries">
+          <AddPanel date={addDate} onDate={setAddDate} onSaved={() => void load(0, true)} onClose={() => nav('/history')} />
+        </aside>
+      )}
       {open && <TxnSheet key={`${open.id}${editing}`} txn={open} startEditing={editing} onClose={() => setOpen(null)} onChanged={() => void load(0, true)} />}
     </>
   );

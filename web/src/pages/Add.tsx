@@ -4,7 +4,7 @@ import { TxnForm, toMinor } from '../components';
 import { useStore } from '../store';
 import './desk-main.css';
 
-const today = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+export const today = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 const bad = (p: Proposal) => p.amount === null || p.problems.length > 0 || !p.walletId || (p.type === 'transfer' ? !p.toWalletId : !p.categoryId);
 
 type EntryKey = Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'altKey' | 'metaKey' | 'repeat' | 'isComposing'>;
@@ -54,14 +54,17 @@ export function plainAmount(minor: number): string {
   return String(u);
 }
 
-export function AddPage() {
+const shortDay = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const dayBefore = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+
+/** The Add panel docked on History: the date is owned by the page so the list can follow it. */
+export function AddPanel({ date, onDate, onSaved, onClose }: { date: string; onDate: (d: string) => void; onSaved: () => void; onClose: () => void }) {
   const { wallets, categories, money, wallet, category, reload } = useStore();
   const [mode, setMode] = useState<'type' | 'form'>('type');
   const [text, setText] = useState('');
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [date, setDate] = useState(today());
   const [saved, setSaved] = useState('');
   const [formKey, setFormKey] = useState(0);
   const [past, setPast] = useState<Past[]>([]);
@@ -71,6 +74,8 @@ export function AddPage() {
 
   const loadPast = () => api.transactions({ limit: 500 }).then((t) => setPast(pastEntries(t))).catch(() => {});
   useEffect(() => { void loadPast(); }, []);
+  // On a phone, focusing at once would raise the keyboard over the list the sheet is meant to show.
+  useEffect(() => { if (window.matchMedia('(min-width: 1024px)').matches) box.current?.focus(); }, []);
 
   const seg = currentSegment(text); // shortcut: completes at the end of the text only, not mid-text at the caret
   const options = closed ? [] : completions(past, seg);
@@ -109,11 +114,11 @@ export function AddPage() {
       })));
       await reload();
       void loadPast();
-      setSaved(`Saved ${items.length} ${items.length === 1 ? 'entry' : 'entries'}${date === today() ? '' : ` for ${date}`}`);
+      setSaved(`Saved ${items.length} ${items.length === 1 ? 'entry' : 'entries'}${date === today() ? '' : ` for ${shortDay(date)}`}`);
       setText('');
       setProposals([]);
-      setDate(today());
       setBusy(false);
+      onSaved();
       box.current?.focus();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not save');
@@ -125,10 +130,20 @@ export function AddPage() {
 
   return (
     <>
-      <h1>Add</h1>
-      <div className="seg" role="group" aria-label="Entry mode">
-        <button aria-pressed={mode === 'type'} onClick={() => setMode('type')}>Type it</button>
-        <button aria-pressed={mode === 'form'} onClick={() => setMode('form')}>Form</button>
+      <div className="dock-head">
+        <h2>Add</h2>
+        <div className="seg" role="group" aria-label="Entry mode">
+          <button aria-pressed={mode === 'type'} onClick={() => setMode('type')}>Type it</button>
+          <button aria-pressed={mode === 'form'} onClick={() => setMode('form')}>Form</button>
+        </div>
+        <button type="button" className="dock-x" aria-label="Close" onClick={onClose}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div className="dock-dates" role="group" aria-label="Date">
+        <button type="button" className="chip" aria-pressed={date === today()} onClick={() => onDate(today())}>Today</button>
+        <button type="button" className="chip" aria-pressed={date === dayBefore(today())} onClick={() => onDate(dayBefore(today()))}>Yesterday</button>
+        <input id="free-date" className="input" type="date" aria-label="Pick a date" max={today()} value={date} onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* older browsers: the field's own icon still opens it */ } }} onChange={(e) => onDate(e.target.value || today())} />
       </div>
       {error && <div className="err" role="alert">{error}</div>}
       {saved && <div className="ok" role="status">{saved}</div>}
@@ -165,11 +180,6 @@ export function AddPage() {
                 ))}
               </div>
             )}
-            </div>
-            <div className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <label htmlFor="free-date">Date</label>
-              <input id="free-date" className="input" style={{ width: 170, minHeight: 40 }} type="date" value={date} onChange={(e) => setDate(e.target.value || today())} />
-              {date !== today() && <button type="button" className="act-btn" onClick={() => setDate(today())}>Today</button>}
             </div>
             <div id="entry-keyboard-hint" className="muted small">Enter to read · Enter again to save · Shift+Enter for a new line · Start typing to reuse a past entry</div>
             <div className="muted small">Examples: nasbung 16k · nasbung 16k @2 (two entries) · nasbung 16k x2 (one entry, 32k) · gaji 8jt bca</div>
@@ -220,8 +230,9 @@ export function AddPage() {
         <TxnForm
           key={formKey}
           busy={busy}
+          dockDate={date}
           submitLabel="Save"
-          initial={{ type: 'expense', amount: '', walletId: defaultWallet, toWalletId: null, categoryId: null, description: '', date: today(), note: '' }}
+          initial={{ type: 'expense', amount: '', walletId: defaultWallet, toWalletId: null, categoryId: null, description: '', date, note: '' }}
           onSubmit={async (v) => {
             setBusy(true);
             setError('');
@@ -236,6 +247,7 @@ export function AddPage() {
               setSaved('Saved 1 entry');
               setFormKey((k) => k + 1);
               setBusy(false);
+              onSaved();
             } catch (e) {
               setError(e instanceof ApiError ? e.message : 'Could not save');
               setBusy(false);

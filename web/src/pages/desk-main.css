@@ -55,7 +55,7 @@
 .hist-count { margin-left: 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; }
 .hist-bar .btn { min-height: 34px; padding: 0 12px; border-radius: 9px; font-size: 13px; gap: 7px; }
 .hist-bar .btn.on { border-color: var(--accent); }
-.hist-bar .hist-add { display: none; background: var(--ink); color: var(--bg); }
+.hist-bar .hist-add { background: var(--ink); color: var(--bg); }
 .hist-badge { min-width: 16px; height: 16px; padding: 0 5px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 .hist-search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--card); flex: 1 1 0; color: var(--muted); }
 .hist-search:focus-within { border-color: var(--accent); }
@@ -121,3 +121,53 @@
 
 .row-date { display: none; }
 .hist-tbl .row-date { display: inline-block; min-width: 58px; margin-right: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
+
+/* ---- Add, docked on History: a bottom sheet on phones, a side panel on desktop; the list stays visible ---- */
+.screen > .add-dock { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 9; box-sizing: border-box; width: auto; max-width: 520px; margin: 0 auto; max-height: 64dvh; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 8px 14px calc(14px + env(safe-area-inset-bottom)); background: var(--panel); border: 1px solid var(--line-2); border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.45); }
+.screen:has(> .add-dock) { padding-bottom: calc(var(--dock-h, 60dvh) + 16px); }
+.dock-head { display: flex; align-items: center; gap: 10px; }
+.dock-head h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.dock-head .seg { flex: 0 1 170px; }
+.dock-head .seg button { min-height: 30px; }
+.dock-x { margin-left: auto; width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line); background: var(--chip); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.dock-x:hover { color: var(--ink); }
+.dock-dates { display: flex; align-items: center; gap: 8px; }
+.dock-dates .chip { min-height: 42px; padding: 0 14px; border-radius: 12px; }
+.dock-dates .chip[aria-pressed='true'] { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.dock-dates .input { flex: 1 1 0; min-width: 0; width: auto; }
+.add-dock .card { background: none; border: 0; box-shadow: none; padding: 0; }
+.add-dock .add-grid, .add-dock .add-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.add-dock label[for='free'] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.add-dock .input { min-height: 42px; border-radius: 12px; font-size: 14px; }
+.add-dock textarea.input { min-height: 64px; }
+/* suggestions sit under the box as a row of chips, not a floating list the dock would clip */
+.add-dock .ss-pop { position: static; flex-direction: row; gap: 8px; overflow-x: auto; padding: 0; margin-top: 8px; border: 0; background: none; box-shadow: none; min-width: 0 !important; }
+.add-dock .ss-opt { flex: none; min-height: 34px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 17px; background: var(--chip); }
+.add-dock .ss-opt.hi { border-color: var(--accent); }
+.hist-tbl section { scroll-margin-top: 12px; }
+.hist-tbl .day-hl { background: color-mix(in srgb, var(--accent) 7%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.hist-tbl .day-hl .day { color: var(--accent-ink); background: transparent; }
+.hist-tbl .item.day-empty { display: flex; align-items: center; min-height: 40px; height: 40px; color: var(--muted); font-size: 12.5px; border-top: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); }
+@media not all and (min-width: 1024px) {
+  .add-dock .add-main .card > div.muted.small { display: none; }
+}
+@media (min-width: 1024px) {
+  .screen > .add-dock { left: auto; right: 0; top: 0; bottom: 0; width: 400px; max-width: none; max-height: none; margin: 0; padding: 22px 20px; gap: 14px; border: 0; border-left: 1px solid var(--line-2); border-radius: 0; box-shadow: -14px 0 36px rgba(0, 0, 0, 0.3); }
+  .screen:has(> .add-dock) { margin-right: 400px; padding-bottom: 48px; }
+  .hist-tbl section { scroll-margin-top: 44px; } /* clear the sticky column head */
+  .add-dock .add-side { padding: 14px 0 0; border-top: 1px solid var(--line); border-radius: 0; }
+}
+
+/* Form tab in the dock: amount with a type dropdown beside it, wallet with a category dropdown beside it */
+.txn-dock { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 10px; align-content: start; }
+.txn-dock .field { gap: 6px; }
+.txn-dock .field label { font-size: 12px; font-weight: 500; color: var(--muted); }
+.txn-dock > * { grid-column: 1 / -1; }
+.txn-dock > .q-amt { grid-column: span 4; order: 1; } .txn-dock > .q-type { grid-column: span 2; order: 2; }
+.txn-dock > .q-wal { grid-column: span 3; order: 3; } .txn-dock > .q-cat { grid-column: span 3; order: 4; }
+.txn-dock > .q-desc { order: 5; } .txn-dock > .q-note { order: 6; } .txn-dock > .q-btn { order: 7; }
+
+.lbl-row { display: flex; align-items: baseline; justify-content: space-between; }
+.link-btn { padding: 0; border: 0; background: none; color: var(--accent-ink); font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+.link-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
